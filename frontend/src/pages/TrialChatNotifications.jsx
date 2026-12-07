@@ -1,0 +1,13 @@
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import Icon from "../components/Icon";
+import { api } from "../services/api";
+import { timeAgo } from "../utils/date";
+
+export default function TrialChatNotifications({ professional = false }) {
+ const [items,setItems]=useState(null); const [error,setError]=useState("");
+ const path=professional?"/pro/notifications/trial-chat":"/trial-chat-notifications";
+ useEffect(()=>{let live=true;const load=()=>api(path).then(v=>{if(live)setItems(v)}).catch(e=>{if(live)setError(e.message)});load();const t=setInterval(load,10000);return()=>{live=false;clearInterval(t)}},[path]);
+ const mark=async id=>{await api(`${path}/${id}/read`,{method:"PATCH"});setItems(old=>old?.map(n=>n.id===id?{...n,isRead:true}:n))};
+ return <div className="mx-auto max-w-3xl space-y-5" data-testid="trial-chat-notifications"><div><p className="text-xs font-bold uppercase tracking-[.18em] text-[#85a19a]">PEMBARUAN TRIAL CHAT</p><h1 className="mt-2 text-2xl font-extrabold text-[#214d48]">Notifikasi</h1><p className="mt-1 text-sm text-[#78918c]">Informasi permintaan, pesan, dan status sesi trial chat.</p></div>{error&&<p role="alert" className="rounded-xl bg-rose-50 p-3 text-sm text-rose-700">{error}</p>}{!items&&<div className="mt-skeleton h-24"/>}{items?.length?items.map(n=><article key={n.id} className={`rounded-2xl border p-4 ${n.isRead?"border-[#e5eeea] bg-white":"border-[#c8e2d8] bg-[#f1faf6]"}`}><div className="flex gap-3"><span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#2d7471]"><Icon name={n.type==="message"?"message":n.type==="request"?"bell":n.type==="ended"?"clock":"check"} size={18}/></span><div className="min-w-0 flex-1"><div className="flex flex-wrap items-center justify-between gap-2"><strong className="text-sm text-[#285b55]">{n.title}</strong>{!n.isRead&&<span className="rounded-full bg-[#d8eee4] px-2 py-0.5 text-[10px] font-bold text-[#28745f]">Baru</span>}</div><p className="mt-1 text-sm leading-6 text-[#718681]">{n.message}</p><div className="mt-2 flex flex-wrap items-center justify-between gap-2"><span className="text-[11px] text-[#94a7a1]">{timeAgo(n.createdAt)}</span><div className="flex items-center gap-3">{n.chatId&&<Link className="text-xs font-bold text-[#2d7471]" to={professional?`/portal-profesional/ruang-konsultasi/${n.chatId}`:"/trial-chat/riwayat"}>Lihat sesi</Link>}{!n.isRead&&<button onClick={()=>mark(n.id)} className="text-xs font-semibold text-[#7c9690]">Tandai dibaca</button>}</div></div></div></div></article>):items&&<p className="rounded-2xl bg-white p-8 text-center text-sm text-[#78918c]">Belum ada notifikasi trial chat.</p>}</div>;
+}
