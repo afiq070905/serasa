@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { NavLink, Route, Routes, useNavigate } from "react-router-dom";
 import Icon from "../components/Icon";
+import Logo from "../components/Logo";
 import { api } from "../services/api";
 import { logout } from "../services/auth";
 import useCatalog, { ROLE_LABEL, invalidateCatalog } from "../services/catalog";
@@ -9,7 +10,21 @@ import { PasswordForm } from "./professional/Profile";
 const NAV = [["", "Dashboard", "home"], ["akun-pengguna", "Akun Pengguna", "users"], ["professional-help", "Professional Help", "shield"], ["peer-support", "Peer Support", "comment"], ["pengaturan", "Pengaturan", "user"]];
 const SPEC = { depression: "Depresi", anxiety: "Kecemasan", stress: "Stres", sleep: "Tidur", general: "Umum" };
 const input = "w-full rounded-xl border border-[#dcebe6] px-3 py-2.5 text-sm outline-none focus:ring-2 focus:ring-[#2d7471]/30";
-const card = "rounded-2xl border border-[#e1ece8] bg-white p-5";
+const card = "fx-card-hover rounded-2xl border border-[#e1ece8] bg-white p-5";
+
+function CountUp({ value }) {
+  const [n, setN] = useState(0);
+  const target = Number(value);
+  useEffect(() => {
+    if (!Number.isFinite(target)) return undefined;
+    let raf = 0; const start = performance.now();
+    const tick = (t) => { const p = Math.min(1, (t - start) / 1100); setN(target * (1 - Math.pow(1 - p, 3))); if (p < 1) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [target]);
+  if (!Number.isFinite(target)) return value;
+  return Number.isInteger(target) ? Math.round(n) : n.toFixed(1);
+}
 
 function useLoad(path) {
   const [data, setData] = useState(null);
@@ -22,15 +37,15 @@ function useLoad(path) {
 function Stats() {
   const { data } = useLoad("/admin/stats");
   const items = data ? [["Pengguna", data.users, "users"], ["Profesional aktif", data.professionals, "shield"], ["Tes diselesaikan", data.assessments, "clipboard"], ["Trial chat", data.trialChats, "message"], ["Menunggu dokter", data.waitingChats, "clock"], ["Postingan", data.posts, "comment"], ["Rating trial", data.avgRating || "–", "star"]] : [];
-  return <div className="space-y-5"><h1 className="text-2xl font-extrabold">Dashboard Admin</h1>
-    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{!data ? <div className="mt-skeleton"/> : items.map(([l, v, i]) => <div key={l} className={card}><Icon name={i} size={20} className="text-[#2d7471]"/><strong className="mt-3 block text-2xl" data-testid={`admin-stat-${i}`}>{v}</strong><span className="text-xs text-[#78918c]">{l}</span></div>)}</div></div>;
+  return <div className="space-y-5"><div><p className="text-xs font-bold uppercase tracking-[.2em] text-[#8aa6a1]">Ringkasan platform</p><h1 className="mt-1 text-3xl font-extrabold">Dashboard Admin</h1></div>
+    <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">{!data ? <div className="mt-skeleton"/> : items.map(([l, v, i]) => <div key={l} className="fx-stat rounded-2xl border border-[#e1ece8] bg-white p-5"><span className="fx-stat-icon"><Icon name={i} size={20}/></span><strong className="mt-4 block text-3xl font-extrabold tracking-tight" data-testid={`admin-stat-${i}`}><CountUp value={v}/></strong><span className="text-xs font-semibold text-[#78918c]">{l}</span></div>)}</div></div>;
 }
 
 function Users() {
   const { data, setData, error, setError } = useLoad("/admin/users");
   const toggle = async (u) => { try { await api(`/admin/users/${u.id}`, { method: "PATCH", body: { isActive: !u.isActive } }); setData((l) => l.map((x) => (x.id === u.id ? { ...x, isActive: !u.isActive } : x))); } catch (e) { setError(e.message); } };
   return <div className="space-y-4"><h1 className="text-2xl font-extrabold">Akun Pengguna</h1>{error && <p className="mt-error">{error}</p>}
-    <div className="overflow-x-auto rounded-2xl border border-[#e1ece8] bg-white"><table className="w-full text-left text-sm"><thead className="bg-[#f1f7f5] text-xs text-[#54776f]"><tr><th className="p-3">Username</th><th>E-mail</th><th>Peran</th><th>Status</th><th/></tr></thead>
+    <p className="text-xs text-[#78918c] sm:hidden" data-testid="admin-table-scroll-hint">Geser tabel ke samping untuk melihat semua kolom →</p><div className="fx-table-wrap overflow-x-auto rounded-2xl border border-[#e1ece8] bg-white shadow-[0_18px_40px_-28px_rgba(15,74,74,.35)]"><table className="fx-table w-full min-w-[620px] text-left text-sm"><thead className="bg-[#f1f7f5] text-xs text-[#54776f]"><tr><th className="p-3">Username</th><th>E-mail</th><th>Peran</th><th>Status</th><th/></tr></thead>
       <tbody>{(data || []).map((u) => <tr key={u.id} className="border-t border-[#eef3f2]"><td className="p-3 font-semibold">{u.username}{u.google && <span className="ml-2 text-[10px] text-[#91a6a1]">Google</span>}</td><td>{u.email}</td><td>{u.role}</td><td><span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${u.isActive ? "bg-[#e4f7ec] text-[#24764a]" : "bg-[#ffe4e4] text-[#a12f2f]"}`}>{u.isActive ? "Aktif" : "Nonaktif"}</span></td>
         <td className="pr-3 text-right">{u.role !== "admin" && <button onClick={() => toggle(u)} className="mt-btn-ghost !px-3 !py-1.5 !text-xs" data-testid={`admin-user-toggle-${u.id}`}>{u.isActive ? "Nonaktifkan" : "Aktifkan"}</button>}</td></tr>)}</tbody></table></div></div>;
 }
@@ -104,13 +119,18 @@ export default function AdminPortal() {
   const signOut = () => { logout(); navigate("/masuk", { replace: true }); };
   return (
     <div className="min-h-screen bg-[#f6faf9] text-[#173f3e] lg:flex" data-testid="admin-portal">
-      <aside className="bg-[#2d7471] px-5 py-5 text-white lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[260px] lg:shrink-0 lg:flex-col lg:py-7">
-        <p className="text-lg font-extrabold">serasa <span className="text-xs font-semibold text-white/70">Admin</span></p>
-        <nav className="mt-5 flex gap-2 overflow-x-auto lg:mt-10 lg:flex-col">{NAV.map(([to, label, icon]) => <NavLink key={to} to={`/portal-admin/${to}`} end data-testid={`admin-nav-${to || "dashboard"}`}
-          className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-2xl px-4 py-3 text-sm transition hover:bg-white/10 lg:hover:translate-x-1 ${isActive ? "bg-white/15 font-bold" : "text-white/85"}`}><Icon name={icon} size={18}/>{label}</NavLink>)}</nav>
-        <button onClick={signOut} className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-4 py-2.5 text-sm font-semibold text-[#236967] transition hover:-translate-y-0.5 lg:mt-auto" data-testid="admin-logout"><Icon name="exit" size={17}/> Keluar</button>
+      <aside className="fx-portal-aside fx-admin-aside sticky top-0 z-30 flex flex-wrap items-center gap-y-3 bg-[#2d7471] px-4 py-3 text-white sm:px-5 lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[260px] lg:shrink-0 lg:flex-col lg:flex-nowrap lg:items-stretch lg:py-7">
+        <p className="fx-portal-brand flex-1 text-lg font-extrabold lg:flex-none"><Logo className="!text-xl"/><span className="fx-portal-badge">Admin</span></p>
+        <nav className="fx-admin-nav order-3 -mx-4 flex w-[calc(100%+2rem)] gap-2 overflow-x-auto px-4 sm:-mx-5 sm:w-[calc(100%+2.5rem)] sm:px-5 lg:order-none lg:mx-0 lg:mt-10 lg:w-auto lg:flex-col lg:overflow-visible lg:px-0" aria-label="Menu admin">{NAV.map(([to, label, icon]) => <NavLink key={to} to={to ? `/portal-admin/${to}` : "/portal-admin"} end data-testid={`admin-nav-${to || "dashboard"}`}
+          className={({ isActive }) => `flex shrink-0 items-center gap-2 rounded-full px-3.5 py-2 text-[13px] lg:gap-3 lg:rounded-2xl lg:px-4 lg:py-3 lg:text-sm transition hover:bg-white/10 lg:hover:translate-x-1 ${isActive ? "bg-white/15 font-bold" : "text-white/85"}`}><Icon name={icon} size={18}/>{label}</NavLink>)}</nav>
+        <button onClick={signOut} aria-label="Keluar" className="order-2 inline-flex items-center gap-2 rounded-full bg-white px-3 py-2 text-sm font-semibold text-[#236967] transition hover:-translate-y-0.5 sm:px-4 lg:order-none lg:mt-auto lg:py-2.5" data-testid="admin-logout"><Icon name="exit" size={17}/><span className="hidden sm:inline">Keluar</span></button>
       </aside>
-      <main className="mx-auto w-full max-w-[1300px] flex-1 p-4 sm:p-6 lg:p-8">
+      <div className="min-w-0 flex-1">
+      <div className="sticky top-0 z-20 hidden items-center justify-between border-b border-[#e1eeeb] bg-white/80 px-10 py-4 backdrop-blur-xl lg:flex">
+        <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#8aa6a1]">Admin workspace</p><p className="mt-1 text-sm font-semibold text-[#285e5b]">Kelola pengguna, profesional & komunitas SERASA</p></div>
+        <span className="fx-status-live rounded-full bg-[#eaf5f1] px-3 py-2 text-xs font-semibold text-[#2d7471]" data-testid="admin-status-active"><span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500"/>Sistem aktif</span>
+      </div>
+      <main className="fx-portal-main mx-auto w-full max-w-[1300px] p-4 sm:p-6 lg:p-10">
         <Routes>
           <Route index element={<Stats/>}/>
           <Route path="akun-pengguna" element={<Users/>}/>
@@ -120,6 +140,7 @@ export default function AdminPortal() {
           <Route path="*" element={<Stats/>}/>
         </Routes>
       </main>
+      </div>
     </div>
   );
 }

@@ -32,7 +32,7 @@ export default function ProfessionalPortalLayout() {
 
   return (
     <div className="min-h-screen bg-[#f6faf9] text-[#173f3e] lg:flex">
-      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[272px] lg:shrink-0 lg:flex-col lg:bg-[#2d7471] lg:px-6 lg:py-7 lg:text-white">
+      <aside className="hidden lg:sticky lg:top-0 lg:flex lg:h-screen lg:w-[272px] lg:shrink-0 lg:flex-col fx-portal-aside lg:bg-[#2d7471] lg:px-6 lg:py-7 lg:text-white">
         <Link to="/portal-profesional" className="flex items-center gap-3 rounded-2xl p-2 transition hover:bg-white/10">
           <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/15 text-lg font-bold">{initials}</span>
           <span><strong className="block text-lg" data-testid="pro-portal-name">{pro?.name || "Memuat..."}</strong><small className="text-white/75">{ROLE_LABEL[pro?.role] || "Profesional"}</small></span>
@@ -60,11 +60,11 @@ export default function ProfessionalPortalLayout() {
           </div>
           {menuOpen && <nav className="grid gap-1 pt-3">{nav(true)}<button onClick={signOut} className="mt-1 flex items-center gap-2 rounded-xl px-3 py-3 text-sm font-semibold text-[#2d7471] hover:bg-[#f3f8f7]"><Icon name="exit" size={18}/>Keluar</button></nav>}
         </header>
-        <div className="hidden items-center justify-between border-b border-[#e1eeeb] bg-white/80 px-8 py-4 lg:flex">
+        <div className="hidden items-center justify-between sticky top-0 z-20 border-b border-[#e1eeeb] bg-white/80 px-8 py-4 backdrop-blur-xl lg:flex">
           <div><p className="text-xs font-semibold uppercase tracking-[.2em] text-[#8aa6a1]">Professional workspace</p><p className="mt-1 text-sm font-semibold text-[#285e5b]">Selamat bekerja, {pro?.name || ""}</p></div>
-          <span className="rounded-full bg-[#eaf5f1] px-3 py-2 text-xs font-semibold text-[#2d7471]"><span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500"/>Status aktif</span>
+          <span className="fx-status-live rounded-full bg-[#eaf5f1] px-3 py-2 text-xs font-semibold text-[#2d7471]" data-testid="pro-status-active"><span className="mr-2 inline-block h-2 w-2 animate-pulse rounded-full bg-emerald-500"/>Status aktif</span>
         </div>
-        <main className="mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
+        <main className="fx-portal-main mx-auto w-full max-w-[1500px] p-4 sm:p-6 lg:p-8">
           {error ? <p className="mt-error" role="alert">{error}</p> : pro && <Outlet context={{ pro, setPro }} />}
         </main>
       </div>

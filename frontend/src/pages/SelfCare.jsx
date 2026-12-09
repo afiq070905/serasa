@@ -4,6 +4,7 @@ import useLocalStorage from "../hooks/useLocalStorage";
 import useApiList from "../hooks/useApiList";
 import { api } from "../services/api";
 import { localDateKey, timeAgo } from "../utils/date";
+import Logo from "../components/Logo";
 
 const PINK = "#ffb1b2";
 const PALE = "#fff4f5";
@@ -48,7 +49,7 @@ export function SelfCareHome() {
   const { user } = useSelfCareUser();
   const navigate = useNavigate();
   return <main className="sc-home min-h-[calc(100vh-1px)]">
-    <Link to="/dashboard" className="sc-logo"><span className="sc-mark">●</span> serasa</Link>
+    <Link to="/dashboard" className="sc-logo" aria-label="Kembali ke dashboard"><Logo /></Link>
     <section className="sc-home-content">
       <h1>Selamat datang<br/>di Self Care, {user.name || "Teman"}!</h1>
       <p>Aktivitas apa yang ingin kamu lakukan hari ini?</p>
@@ -133,7 +134,7 @@ export function JournalingLayout() {
   const active = location.pathname.includes("/koleksi") ? "collections" : location.pathname.includes("/sampah") ? "trash" : "journal";
   return <div className={`sc-journal-shell ${active}`}>
     <aside className="sc-journal-sidebar">
-      <Link to="/self-care" className="sc-journal-brand"><span>●</span> serasa</Link>
+      <Link to="/self-care" className="sc-journal-brand" aria-label="Self Care"><Logo className="!text-xl" /></Link>
       <h1>Journaling</h1>
       <nav>
         <NavLink end to="/self-care/journaling" className={({isActive})=>isActive?"active":""}><I name="book"/> Jurnal</NavLink>

@@ -6,6 +6,8 @@ import ErrorBoundary from "./components/ErrorBoundary.jsx";
 import { SoundProvider } from "./sound/SoundProvider.jsx";
 import "./index.css";
 import "./features.css";
+import "./polish.css";
+import "./dark.css";
 
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>

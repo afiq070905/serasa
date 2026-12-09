@@ -7,6 +7,7 @@ import ProLayout from "./layouts/ProLayout";
 import RequireAuth from "./components/RequireAuth";
 import GuestOnly from "./components/GuestOnly";
 import VisitTracker from "./components/VisitTracker";
+import FxLayer from "./components/FxLayer";
 import Home from "./pages/Home";
 import About from "./pages/About";
 import Onboarding from "./pages/Onboarding";
@@ -44,6 +45,7 @@ export default function App() {
   return (
     <>
       <VisitTracker />
+      <FxLayer />
       <Routes>
         {/* Publik: boleh dibuka tanpa login */}
         <Route element={<MainLayout />}>
