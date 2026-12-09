@@ -264,3 +264,27 @@
   .sr-mini { left:12px; right:12px; bottom:12px; }
   .sr-mini-copy { flex:1; }
 }
+
+/* Self Care refinement: mempertahankan palet dan komponen lama, menambah hierarki konten. */
+.sc-home-content-enhanced { max-width: 980px; }
+.sc-home-eyebrow { display:inline-flex; margin-bottom:14px; color:#9a777b; font-size:11px; font-weight:800; letter-spacing:.18em; }
+.sc-choice-grid { display:grid; grid-template-columns:1fr; gap:16px; margin:34px auto 0; }
+.sc-choice-grid .sc-choice { display:flex; align-items:center; gap:18px; width:100%; min-height:126px; margin:0; padding:24px 28px; border-radius:27px; text-align:left; }
+.sc-choice-icon { display:grid; place-items:center; width:54px; height:54px; flex:0 0 54px; border-radius:18px; background:rgba(255,255,255,.55); color:#805d65; }
+.sc-choice-copy { display:flex; flex:1; flex-direction:column; gap:6px; }
+.sc-choice-copy strong { color:#243b3a; font-size:20px; }
+.sc-choice-copy small { color:#78676a; font-size:13px; font-weight:500; }
+.sc-choice-action { display:inline-flex; align-items:center; gap:9px; flex-shrink:0; border-radius:999px; background:#202020; color:#fff; padding:14px 20px; font-size:13px; font-weight:700; }
+.sc-mood-reminder { display:flex; align-items:center; gap:14px; margin:28px auto 0; padding:17px 20px; border:1px solid #f0d4d3; border-radius:20px; background:rgba(255,255,255,.78); box-shadow:0 10px 28px rgba(75,48,48,.06); text-align:left; }
+.sc-reminder-icon { display:grid; place-items:center; width:44px; height:44px; flex:0 0 44px; border-radius:15px; background:#ffe6e5; color:#b65c65; }
+.sc-mood-reminder div { display:flex; flex:1; flex-direction:column; gap:4px; }
+.sc-mood-reminder strong { color:#294542; font-size:14px; }
+.sc-mood-reminder small { color:#71817e; font-size:12px; line-height:1.5; }
+.sc-mood-reminder button { display:inline-flex; align-items:center; gap:7px; border-radius:999px; background:#243b3a; color:white; padding:11px 15px; font-size:12px; font-weight:700; }
+.sc-home-footnote { margin:26px 0 18px; color:#8b7779; font-size:12px; text-align:center; }
+@media(max-width:700px) { .sc-choice-grid .sc-choice { min-height:100px; gap:12px; padding:17px 15px; border-radius:20px; } .sc-choice-icon { width:42px; height:42px; flex-basis:42px; border-radius:14px; } .sc-choice-copy strong { font-size:15px; } .sc-choice-copy small { font-size:11px; } .sc-choice-action { padding:10px 11px; font-size:10px; gap:5px; } .sc-mood-reminder { align-items:flex-start; flex-wrap:wrap; padding:14px; } .sc-mood-reminder button { margin-left:58px; } }
+.peer-unread-count { display:inline-flex; align-items:center; justify-content:center; min-width:20px; height:20px; margin-left:auto; border-radius:999px; background:#e96d79; color:#fff; padding:0 6px; font-size:10px; font-weight:800; }
+.sc-choice-grid .sc-choice > span { display:flex; align-items:center; gap:8px; border-radius:0; background:transparent; color:inherit; padding:0; font-size:inherit; font-weight:inherit; box-shadow:none; }
+.sc-choice-grid .sc-choice > .sc-choice-icon { display:grid; place-items:center; }
+.sc-choice-grid .sc-choice > .sc-choice-action { display:inline-flex; align-items:center; border-radius:999px; background:#202020; color:#fff; padding:14px 20px; font-size:13px; font-weight:700; box-shadow:0 5px 14px rgba(32,32,32,.13); }
+@media(max-width:700px) { .sc-choice-grid .sc-choice > .sc-choice-action { padding:10px 11px; font-size:10px; } }

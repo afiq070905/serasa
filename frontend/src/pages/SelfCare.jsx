@@ -48,14 +48,31 @@ const fmtDate = (date) => new Date(date).toLocaleDateString("id-ID", { day: "num
 export function SelfCareHome() {
   const { user } = useSelfCareUser();
   const navigate = useNavigate();
+  const [moodDone, setMoodDone] = useState(null);
+  useEffect(() => {
+    let active = true;
+    api("/moods").then((items) => {
+      if (active) setMoodDone(items.some((entry) => entry.date === todayKey()));
+    }).catch(() => { if (active) setMoodDone(null); });
+    return () => { active = false; };
+  }, []);
   return <main className="sc-home min-h-[calc(100vh-1px)]">
     <Link to="/dashboard" className="sc-logo" aria-label="Kembali ke dashboard"><Logo /></Link>
-    <section className="sc-home-content">
+    <section className="sc-home-content sc-home-content-enhanced">
+      <span className="sc-home-eyebrow">RUANG PERSONAL SERASA</span>
       <h1>Selamat datang<br/>di Self Care, {user.name || "Teman"}!</h1>
       <p>Aktivitas apa yang ingin kamu lakukan hari ini?</p>
-      <button className="sc-choice sc-choice-mood" onClick={() => navigate("/self-care/mood-tracker")} data-testid="selfcare-mood"><strong>Mood Tracker</strong><span>Lanjutkan Sesi <I name="arrow" size={16}/></span></button>
-      <button className="sc-choice sc-choice-journal" onClick={() => navigate("/self-care/journaling")} data-testid="selfcare-journal"><strong>Journaling</strong><span>Lanjutkan Sesi <I name="arrow" size={16}/></span></button>
-      <button className="sc-choice sc-choice-sound" onClick={() => navigate("/self-care/suara-relaksasi")} data-testid="selfcare-sound"><strong>Suara Relaksasi <em>Baru</em></strong><span>Dengarkan <I name="arrow" size={16}/></span></button>
+      {moodDone === false && <div className="sc-mood-reminder" role="status">
+        <span className="sc-reminder-icon"><I name="heart" size={21}/></span>
+        <div><strong>Sudah check-in dengan dirimu hari ini?</strong><small>Kamu belum mengisi mood hari ini. Luangkan waktu sejenak untuk mengenali perasaanmu.</small></div>
+        <button onClick={() => navigate("/self-care/mood-tracker")}>Isi Mood <I name="arrow" size={14}/></button>
+      </div>}
+      <div className="sc-choice-grid">
+        <button className="sc-choice sc-choice-mood" onClick={() => navigate("/self-care/mood-tracker")} data-testid="selfcare-mood"><span className="sc-choice-icon"><I name="heart" size={25}/></span><span className="sc-choice-copy"><strong>Mood Tracker</strong><small>Pahami dan catat suasana hatimu.</small></span><span className="sc-choice-action">Lanjutkan <I name="arrow" size={16}/></span></button>
+        <button className="sc-choice sc-choice-journal" onClick={() => navigate("/self-care/journaling")} data-testid="selfcare-journal"><span className="sc-choice-icon"><I name="book" size={25}/></span><span className="sc-choice-copy"><strong>Journaling</strong><small>Tuangkan pikiran dan ceritamu.</small></span><span className="sc-choice-action">Lanjutkan <I name="arrow" size={16}/></span></button>
+        <button className="sc-choice sc-choice-sound" onClick={() => navigate("/self-care/suara-relaksasi")} data-testid="selfcare-sound"><span className="sc-choice-icon"><I name="heart" size={25}/></span><span className="sc-choice-copy"><strong>Suara Relaksasi <em>Baru</em></strong><small>Temukan ketenangan melalui suara.</small></span><span className="sc-choice-action">Dengarkan <I name="arrow" size={16}/></span></button>
+      </div>
+      <div className="sc-home-footnote">Tidak perlu terburu-buru. Mulai dari hal kecil untuk dirimu sendiri.</div>
       <Link to="/dashboard" className="sc-back-dashboard">Kembali ke Dashboard</Link>
     </section>
   </main>;
